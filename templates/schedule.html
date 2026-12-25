@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - לוח אימונים</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>לוח אימונים ל-14 הימים הקרובים</h1>
+
+{% if message %}
+    <p class="message">{{ message }}</p>
+{% endif %}
+
+<table>
+    <tr>
+        <th>תאריך</th> <th>שעות</th> <th>סוג</th> <th>שם האימון</th> <th>דרגת קושי</th>
+        <th>מאמן</th> <th>מקומות פנויים</th> <th></th>
+    </tr>
+    {% for training in trainings %}
+    <tr>
+        <td>{{ training.training_date }}</td>
+        <td><span dir="ltr">{{ (training.start_time|string)[:-3] }}–{{ (training.end_time|string)[:-3] }}</span></td>
+        {% if training.slot_type == "special" %}
+            <td>מיוחד</td>
+            <td>{{ training.type_name }}</td>
+            <td>{{ training.difficulty }}</td>
+        {% else %}
+            <td>רגיל</td>
+            <td></td>
+            <td></td>
+        {% endif %}
+        <td>{{ training.first_name }} {{ training.last_name }}</td>
+        <td>{{ training.free }}</td>
+        <td>
+            {% if my_status[training.training_id] == "active" %}
+                רשום/ה
+            {% elif my_status[training.training_id] == "cancelled" %}
+                ביטלת
+            {% elif training.free > 0 %}
+                <form action="/book/{{ training.training_id }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="submit" value="הרשמה">
+                </form>
+            {% else %}
+                מלא
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p><a href="/my_registrations">ההרשמות שלי</a></p>
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

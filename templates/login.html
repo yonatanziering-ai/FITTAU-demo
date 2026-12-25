@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - התחברות</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth">
+<main class="card">
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>התחברות</h1>
+
+{% if message %}
+    <p class="message {{ kind }}">{{ message }}</p>
+{% endif %}
+
+<form action="/login" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>אימייל: <input type="email" name="email" required></p>
+    <p>סיסמה: <input type="password" name="password" maxlength="128" autocomplete="current-password" required></p>
+    <input type="submit" value="התחברות">
+</form>
+
+{% if config.ALLOW_DEMO_SIGNUP %}<p>אין לך חשבון? <a href="/register">להרשמה</a></p>{% endif %}
+</main>
+
+</body>
+</html>

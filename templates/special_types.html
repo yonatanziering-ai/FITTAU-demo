@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - סוגי אימונים מיוחדים</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>סוגי אימונים מיוחדים</h1>
+
+{% if message %}
+    <p class="message">{{ message }}</p>
+{% endif %}
+
+{% for special in types %}
+<form action="/special_types" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="type_id" value="{{ special.type_id }}">
+    <p>
+        שם: <input type="text" name="type_name" value="{{ special.type_name }}" required>
+        דרגת קושי (1-5): <input type="number" name="difficulty" value="{{ special.difficulty }}" min="1" max="5" required>
+        משתתפים (1-20): <input type="number" name="max_participants" value="{{ special.max_participants }}" min="1" max="20" required>
+        מחיר הרשמה בתשלום (₪): <input type="number" name="price" value="{{ special.price }}" step="0.01" min="0.01" required>
+        <input type="submit" value="שמירה">
+    </p>
+</form>
+{% endfor %}
+
+<h2>סוג חדש</h2>
+<form action="/special_types" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="type_id" value="">
+    <p>שם: <input type="text" name="type_name" required></p>
+    <p>דרגת קושי: <input type="number" name="difficulty" min="1" max="5" required></p>
+    <p>מספר משתתפים מירבי: <input type="number" name="max_participants" min="1" max="20" required></p>
+    <p>מחיר הרשמה בתשלום: <input type="number" name="price" step="0.01" min="0.01" required></p>
+    <input type="submit" value="הוספה">
+</form>
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - מחירי מנוי</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>מחירי מסלולי המנוי</h1>
+
+{% if message %}
+    <p class="message">{{ message }}</p>
+{% endif %}
+
+<table>
+    <tr>
+        <th>מסלול</th> <th>משך (חודשים)</th> <th>מחיר (₪)</th>
+    </tr>
+    {% for plan in plans %}
+    <tr>
+        <td>{{ plan.plan_name }}</td>
+        <td>{{ plan.duration_months }}</td>
+        <td>
+            <form action="/prices" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="plan_name" value="{{ plan.plan_name }}">
+                <input type="number" name="price" value="{{ plan.price }}" step="0.01" min="0.01" required>
+                <input type="submit" value="עדכון">
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p>שינוי מחיר לא משנה רכישות שכבר בוצעו.</p>
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

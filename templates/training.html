@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - אימון</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>אימון {{ training.training_date }}, <span dir="ltr">{{ (training.start_time|string)[:-3] }}</span></h1>
+
+{% if message %}
+    <p class="message">{{ message }}</p>
+{% endif %}
+
+<p>
+    סוג: {% if training.slot_type == "special" %}מיוחד, {{ training.type_name }}{% else %}רגיל{% endif %}
+</p>
+<p>הרשמות פעילות: {{ training.taken }}</p>
+
+{% if training.future %}
+
+<h2>החלפת מאמן</h2>
+<p>ההרשמות של המתאמנים נשארות. נשמר שאת/ה המנהל/ת ששיבץ/ה.</p>
+<form action="/training/{{ training.training_id }}/trainer" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="trainer_id">
+        {% for trainer in trainers %}
+        <option value="{{ trainer.trainer_id }}" {% if trainer.trainer_id == training.trainer_id %}selected{% endif %}>
+            {{ trainer.first_name }} {{ trainer.last_name }}
+        </option>
+        {% endfor %}
+    </select>
+    <input type="submit" value="החלפה">
+</form>
+
+{% if training.slot_type == "special" %}
+<h2>שינוי סוג האימון</h2>
+{% if training.taken > 0 %}
+    <p>אי אפשר לשנות סוג: יש לאימון הרשמות פעילות.</p>
+{% else %}
+<form action="/training/{{ training.training_id }}/type" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="type_id">
+        {% for type in types %}
+        <option value="{{ type.type_id }}" {% if type.type_id == training.type_id %}selected{% endif %}>
+            {{ type.type_name }}
+        </option>
+        {% endfor %}
+    </select>
+    <input type="submit" value="שינוי">
+</form>
+{% endif %}
+{% endif %}
+
+{% else %}
+    <p>האימון כבר התחיל או התקיים, אז אי אפשר לשנות אותו.</p>
+{% endif %}
+
+<p><a href="/manager_schedule">חזרה ללוח האימונים</a></p>
+
+</body>
+</html>

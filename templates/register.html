@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - הרשמה</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth register">
+<main class="card">
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>הרשמה למתאמן חדש</h1>
+<p class="message">סביבת הדגמה: יש להזין פרטים בדויים בלבד.</p>
+
+{% if message %}<p class="message error">{{ message }}</p>{% endif %}
+
+<form action="/register" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>שם פרטי: <input type="text" name="first_name" value="{{ form.first_name }}" required></p>
+    <p>שם משפחה: <input type="text" name="last_name" value="{{ form.last_name }}" required></p>
+    <p>תעודת זהות: <input type="text" name="id_number" value="{{ form.id_number }}" required></p>
+    <p>טלפון: <input type="text" name="phone" value="{{ form.phone }}" required></p>
+    <p>תאריך לידה: <input type="date" name="birth_date" value="{{ form.birth_date }}" required></p>
+    <p>אימייל: <input type="email" name="email" value="{{ form.email }}" required></p>
+    <p>סיסמה: <input type="password" name="password" minlength="15" maxlength="128" autocomplete="new-password" required></p>
+    <p>עיר: <input type="text" name="city" value="{{ form.city }}" required></p>
+    <p>רחוב: <input type="text" name="street" value="{{ form.street }}" required></p>
+    <p>מספר בית: <input type="text" name="house_number" value="{{ form.house_number }}" required></p>
+    <p><input type="checkbox" name="signed_health" value="yes"> אני מאשר/ת את הצהרת הבריאות</p>
+    <input type="submit" value="הרשמה">
+</form>
+
+<p>כבר רשום/ה? <a href="/login">להתחברות</a></p>
+</main>
+
+</body>
+</html>

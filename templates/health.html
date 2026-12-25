@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - הצהרת בריאות</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="health">
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<!-- המגילה: div.scroll הם המוטות, div.paper הוא הנייר שנפרש -->
+<div class="scroll">
+    <div class="paper">
+<h1>הצהרת בריאות</h1>
+
+<p>אני מצהיר/ה כי מצב בריאותי מאפשר לי להשתתף באימוני קונג פו,
+   וכי אעדכן את הסטודיו על כל שינוי במצבי הבריאותי.</p>
+
+<form action="/health" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><input type="checkbox" name="signed_health" value="yes" required> אני מאשר/ת את הצהרת הבריאות</p>
+    <input type="submit" value="חתימה">
+</form>
+    </div>
+</div>
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

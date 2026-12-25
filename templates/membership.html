@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - המנוי שלי</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>המנוי שלי</h1>
+
+{% if active %}
+    <p>יש לך מנוי בתוקף עד {{ last_end }}.</p>
+{% elif next_start %}
+    <p>אין לך מנוי פעיל היום. רכשת מנוי מראש שמתחיל ב־{{ next_start }}.</p>
+{% else %}
+    <p>אין לך מנוי פעיל.</p>
+{% endif %}
+
+{% if purchases %}
+<h2>הרכישות שלי</h2>
+<table>
+    <tr>
+        <th>מסלול</th> <th>מתחיל</th> <th>יום אחרון</th> <th>שולם (₪)</th>
+    </tr>
+    {% for purchase in purchases %}
+    <tr>
+        <td>{{ purchase.plan_name }}</td>
+        <td>{{ purchase.start_date }}</td>
+        <td>{{ purchase.end_date }}</td>
+        <td>{{ purchase.amount_paid }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+<h2>מסלולי מנוי</h2>
+{% if trainee.signed_health == "no" %}
+    <p class="message">כדי לרכוש מנוי צריך קודם לחתום על הצהרת הבריאות. <a href="/health">לחתימה</a></p>
+{% endif %}
+<table>
+    <tr>
+        <th>מסלול</th> <th>משך (חודשים)</th> <th>מחיר (₪)</th> <th></th>
+    </tr>
+    {% for plan in plans %}
+    <tr>
+        <td>{{ plan.plan_name }}</td>
+        <td>{{ plan.duration_months }}</td>
+        <td>{{ plan.price }}</td>
+        <td>
+            {% if trainee.signed_health == "yes" %}
+            <form action="/buy/{{ plan.plan_name }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="submit" value="רכישה">
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

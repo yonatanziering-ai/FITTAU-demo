@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - פרטי המנויים</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>פרטי המנויים</h1>
+
+<p>{{ valid_count }} מתוך {{ trainees|length }} מתאמנים עם מנוי בתוקף היום.</p>
+
+<table>
+    <tr>
+        <th>שם</th> <th>תעודת זהות</th> <th>טלפון</th> <th>אימייל</th> <th>עיר</th>
+        <th>נרשם/ה</th> <th>הצהרת בריאות</th> <th>מנוי</th>
+    </tr>
+    {% for trainee in trainees %}
+    <tr>
+        <td>{{ trainee.first_name }} {{ trainee.last_name }}</td>
+        <td>{{ trainee.user_id }}</td>
+        <td>{{ trainee.phone_num }}</td>
+        <td>{{ trainee.email }}</td>
+        <td>{{ trainee.city }}</td>
+        <td>{{ trainee.registration_date }}</td>
+        <td>{% if trainee.signed_health == "yes" %}כן{% else %}לא{% endif %}</td>
+        <td>
+            {% if trainee.valid %}
+                בתוקף עד {{ trainee.last_end }}
+            {% elif trainee.last_end %}
+                לא בתוקף (אחרון: {{ trainee.last_end }})
+            {% else %}
+                אין מנוי
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - מאמנים</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>מאמנים</h1>
+
+{% if message %}
+    <p class="message">{{ message }}</p>
+{% endif %}
+
+<table>
+    <tr>
+        <th>שם</th> <th>תעודת זהות</th> <th>טלפון</th> <th>תאריך לידה</th> <th>מוסמך ל</th> <th>מצב</th> <th></th>
+    </tr>
+    {% for trainer in trainers %}
+    <tr>
+        <td><a href="/trainers/{{ trainer.trainer_id }}">{{ trainer.first_name }} {{ trainer.last_name }}</a></td>
+        <td>{{ trainer.trainer_id }}</td>
+        <td>{{ trainer.phone_num }}</td>
+        <td>{{ trainer.birth_date }}</td>
+        <td>
+            {% for special in trainer.types %}
+                {{ special.type_name }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </td>
+        {% if trainer.removal_date %}
+            <td>הוסר ב-{{ trainer.removal_date }}</td>
+            <td></td>
+        {% else %}
+            <td>פעיל</td>
+            <td>
+                <form action="/trainers/{{ trainer.trainer_id }}/remove" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="submit" value="הסרה מהסטודיו">
+                </form>
+            </td>
+        {% endif %}
+    </tr>
+    {% endfor %}
+</table>
+
+<h2>הוספת מאמן</h2>
+<form action="/trainers" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>שם פרטי: <input type="text" name="first_name" required></p>
+    <p>שם משפחה: <input type="text" name="last_name" required></p>
+    <p>תעודת זהות: <input type="text" name="trainer_id" required></p>
+    <p>טלפון: <input type="text" name="phone" required></p>
+    <p>תאריך לידה: <input type="date" name="birth_date" required></p>
+    <input type="submit" value="הוספה">
+</form>
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

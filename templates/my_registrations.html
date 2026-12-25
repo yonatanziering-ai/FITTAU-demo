@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - ההרשמות שלי</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>ההרשמות שלי</h1>
+
+{% if registrations %}
+<table>
+    <tr>
+        <th>תאריך</th> <th>שעה</th> <th>סוג</th> <th>מאמן</th> <th>שולם (₪)</th> <th>סטטוס</th> <th></th>
+    </tr>
+    {% for registration in registrations %}
+    <tr>
+        <td>{{ registration.training_date }}</td>
+        <td>{{ (registration.start_time|string)[:-3] }}</td>
+        {% if registration.slot_type == "special" %}
+            <td>מיוחד: {{ registration.type_name }}</td>
+        {% else %}
+            <td>רגיל</td>
+        {% endif %}
+        <td>{{ registration.first_name }} {{ registration.last_name }}</td>
+        <td>{% if registration.amount_paid %}{{ registration.amount_paid }}{% else %}חינם{% endif %}</td>
+        {% if registration.reg_status == "active" %}
+            <td>פעילה</td>
+        {% else %}
+            <td>בוטלה</td>
+        {% endif %}
+        <td>
+            {% if registration.reg_status == "active" and registration.not_started %}
+            <form action="/cancel/{{ registration.training_id }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="submit" value="ביטול">
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+    <p>עוד לא נרשמת לאימונים.</p>
+{% endif %}
+
+<p><a href="/schedule">לוח אימונים</a></p>
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

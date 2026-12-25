@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - אישור מתאמנים</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>מתאמנים שממתינים לאישור</h1>
+
+{% if trainees %}
+<table>
+    <tr>
+        <th>שם</th> <th>ת.ז</th> <th>אימייל</th> <th>טלפון</th> <th>נרשם/ה</th> <th>הצהרת בריאות</th> <th></th>
+    </tr>
+    {% for trainee in trainees %}
+    <tr>
+        <td>{{ trainee.first_name }} {{ trainee.last_name }}</td>
+        <td>{{ trainee.user_id }}</td>
+        <td>{{ trainee.email }}</td>
+        <td>{{ trainee.phone_num }}</td>
+        <td>{{ trainee.registration_date }}</td>
+        <td>{% if trainee.signed_health == "yes" %}כן{% else %}לא{% endif %}</td>
+        <td>
+            <form action="/approve/{{ trainee.user_id }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="submit" value="אישור">
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>אין מתאמנים שממתינים לאישור.</p>
+{% endif %}
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

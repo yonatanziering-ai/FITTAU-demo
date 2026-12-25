@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - דוחות</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>דוחות מנהל</h1>
+
+<h2>1. מצב המתאמנים</h2>
+<table>
+    <tr><th>מנוי פעיל</th> <th>מנוי לא פעיל</th> <th>ממתינים לאישור</th></tr>
+    <tr>
+        <td>{{ summary.active }}</td>
+        <td>{{ summary.not_active }}</td>
+        <td>{{ summary.pending }}</td>
+    </tr>
+</table>
+<p>פעיל = מתאמן שאושר, חתם על הצהרת בריאות ויש לו מנוי שמכסה את היום.</p>
+
+<h2>2. הכנסות לפי חודש</h2>
+<table>
+    <tr>
+        <th>חודש</th> <th>מנויים שנרכשו</th> <th>הכנסה ממנויים (₪)</th>
+        <th>הרשמות בתשלום</th> <th>הכנסה ממיוחדים (₪)</th> <th>סה"כ (₪)</th>
+    </tr>
+    {% for row in income %}
+    <tr>
+        <td>{{ row.month }}/{{ row.year }}</td>
+        <td>{{ row.purchases }}</td>
+        <td>{{ row.purchases_total }}</td>
+        <td>{{ row.specials }}</td>
+        <td>{{ row.specials_total }}</td>
+        <td>{{ row.total }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<p>לפי חודש התשלום. תשלום על אימון מיוחד נספר גם אם ההרשמה בוטלה, כי הוא לא מוחזר.</p>
+
+<h2>3. תפוסה לפי מועד קבוע</h2>
+{% set day_heb = {"Sunday": "ראשון", "Monday": "שני", "Tuesday": "שלישי", "Wednesday": "רביעי",
+                  "Thursday": "חמישי", "Friday": "שישי", "Saturday": "שבת"} %}
+<table>
+    <tr>
+        <th>סוג</th> <th>יום</th> <th>שעה</th> <th>אימונים שהתקיימו</th>
+        <th>הרשמות פעילות</th> <th>ממוצע לאימון</th>
+    </tr>
+    {% for row in occupancy %}
+    <tr>
+        <td>{% if row.slot_type == "special" %}מיוחד{% else %}רגיל{% endif %}</td>
+        <td>{{ day_heb[row.day_of_week] }}</td>
+        <td>{{ (row.start_time|string)[:-3] }}</td>
+        <td>{{ row.held }}</td>
+        <td>{{ row.registrations }}</td>
+        <td>{{ row.average }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<p>רק אימונים שכבר התקיימו. ממוין מהמועד המבוקש ביותר.</p>
+
+<h2>4. הרשמות וביטולים לפי חודש</h2>
+<table>
+    <tr><th>חודש</th> <th>הרשמות פעילות</th> <th>ביטולים</th></tr>
+    {% for row in registrations %}
+    <tr>
+        <td>{{ row.month }}/{{ row.year }}</td>
+        <td>{{ row.active }}</td>
+        <td>{{ row.cancelled }}</td>
+    </tr>
+    {% endfor %}
+</table>
+<p>לפי חודש האימון, רק אימונים שכבר התקיימו.</p>
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>

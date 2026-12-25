@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - עמוד הבית</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>שלום {{ user.first_name }}!</h1>
+
+{% if session.role == "manager" %}
+    <p>מחובר/ת כמנהל/ת</p>
+    <nav class="menu">
+    <p><a href="/approve">אישור מתאמנים</a></p>
+    <p><a href="/manager_schedule">לוח האימונים</a></p>
+    <p><a href="/trainees">פרטי המנויים</a></p>
+    <p><a href="/prices">מחירי מנוי</a></p>
+    <p><a href="/trainers">מאמנים והסמכות</a></p>
+    <p><a href="/special_types">סוגי אימונים מיוחדים</a></p>
+    <p><a href="/reports">דוחות</a></p>
+    </nav>
+{% else %}
+    <p>מחובר/ת כמתאמן/ת</p>
+    <nav class="menu">
+    <p><a href="/membership">המנוי שלי</a></p>
+    <p><a href="/schedule">לוח אימונים</a></p>
+    <p><a href="/my_registrations">ההרשמות שלי</a></p>
+    </nav>
+{% endif %}
+
+{% if trainee and trainee.signed_health == "no" %}
+    <p class="message">עוד לא חתמת על הצהרת הבריאות. בלי חתימה אי אפשר לרכוש מנוי. <a href="/health">לחתימה</a></p>
+{% endif %}
+
+<form action="/logout" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="logout-button" type="submit">התנתקות</button>
+</form>
+
+</body>
+</html>

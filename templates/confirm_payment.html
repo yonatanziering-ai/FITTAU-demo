@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - אישור תשלום</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>אישור תשלום</h1>
+
+<p class="message">כבר נרשמת החודש ל-2 אימונים מיוחדים בחינם. ההרשמה לאימון הזה בתשלום.</p>
+
+<p>
+    {{ training.type_name }}, {{ training.training_date }},
+    <span dir="ltr">{{ (training.start_time|string)[:-3] }}–{{ (training.end_time|string)[:-3] }}</span>
+</p>
+<p>מחיר: {{ training.price }} ₪</p>
+<p>התשלום לא מוחזר אם מבטלים את ההרשמה.</p>
+
+<form action="/book/{{ training.training_id }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="confirm" value="yes">
+    <input type="hidden" name="price" value="{{ training.price }}">
+    <input type="submit" value="מאשר/ת תשלום והרשמה">
+</form>
+
+<p><a href="/schedule">ביטול, חזרה ללוח</a></p>
+
+</body>
+</html>

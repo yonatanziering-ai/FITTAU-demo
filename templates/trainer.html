@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - מאמן</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>{{ trainer.first_name }} {{ trainer.last_name }}</h1>
+
+{% if trainer.removal_date %}
+    <p>הוסר מהסטודיו ב-{{ trainer.removal_date }}.</p>
+{% endif %}
+
+{% if message %}
+    <p class="message">{{ message }}</p>
+{% endif %}
+
+<h2>הסמכות</h2>
+{% if certified %}
+<table>
+    {% for special in certified %}
+    <tr>
+        <td>{{ special.type_name }}</td>
+        <td>
+            <form action="/trainers/{{ trainer.trainer_id }}/uncertify/{{ special.type_id }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="submit" value="הסרת הסמכה">
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+    <p>אין הסמכות.</p>
+{% endif %}
+
+{% if others %}
+<h2>הוספת הסמכה</h2>
+<form action="/trainers/{{ trainer.trainer_id }}/certify" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <select name="type_id">
+        {% for special in others %}
+            <option value="{{ special.type_id }}">{{ special.type_name }}</option>
+        {% endfor %}
+    </select>
+    <input type="submit" value="הוספה">
+</form>
+{% endif %}
+
+<p><a href="/trainers">חזרה למאמנים</a></p>
+
+</body>
+</html>

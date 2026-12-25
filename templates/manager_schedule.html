@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - לוח האימונים</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>לוח האימונים</h1>
+
+<p>כל האימונים שעוד לא התחילו ({{ trainings|length }}). מתאמנים רואים רק את מה שמתחיל ב-14 הימים הקרובים.</p>
+
+{% if message %}
+    <p class="message">{{ message }}</p>
+{% endif %}
+
+{% set day_heb = {"Sunday": "ראשון", "Monday": "שני", "Tuesday": "שלישי", "Wednesday": "רביעי",
+                  "Thursday": "חמישי", "Friday": "שישי", "Saturday": "שבת"} %}
+
+<h2>קביעת אימון חדש</h2>
+<form action="/add_training" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p>
+        מועד קבוע:
+        <select name="slot_id">
+            {% for slot in slots %}
+            <option value="{{ slot.slot_id }}">
+                {% if slot.slot_type == "special" %}מיוחד{% else %}רגיל{% endif %},
+                יום {{ day_heb[slot.day_of_week] }}, {{ (slot.start_time|string)[:-3] }}
+            </option>
+            {% endfor %}
+        </select>
+    </p>
+    <p>תאריך: <input type="date" name="training_date"></p>
+    <p>
+        מאמן:
+        <select name="trainer_id">
+            {% for trainer in trainers %}
+            <option value="{{ trainer.trainer_id }}">{{ trainer.first_name }} {{ trainer.last_name }}</option>
+            {% endfor %}
+        </select>
+    </p>
+    <p>
+        סוג (רק לאימון מיוחד):
+        <select name="type_id">
+            <option value="">אימון רגיל</option>
+            {% for type in types %}
+            <option value="{{ type.type_id }}">{{ type.type_name }}</option>
+            {% endfor %}
+        </select>
+    </p>
+    <input type="submit" value="קביעת האימון">
+</form>
+
+<h2>אימונים שנקבעו</h2>
+
+<table>
+    <tr>
+        <th>תאריך</th> <th>שעות</th> <th>סוג</th> <th>שם האימון</th> <th>דרגת קושי</th>
+        <th>מאמן</th> <th>רשומים</th> <th>פתוח להרשמה</th> <th>שובץ על ידי</th> <th></th>
+    </tr>
+    {% for training in trainings %}
+    <tr>
+        <td>{{ training.training_date }}</td>
+        <td><span dir="ltr">{{ (training.start_time|string)[:-3] }}–{{ (training.end_time|string)[:-3] }}</span></td>
+        {% if training.slot_type == "special" %}
+            <td>מיוחד</td>
+            <td>{{ training.type_name }}</td>
+            <td>{{ training.difficulty }}</td>
+        {% else %}
+            <td>רגיל</td>
+            <td></td>
+            <td></td>
+        {% endif %}
+        <td>
+            {{ training.trainer_first }} {{ training.trainer_last }}
+            {% if training.removal_date %}(הוסר ב-{{ training.removal_date }}){% endif %}
+        </td>
+        <td><span dir="ltr">{{ training.taken }} / {{ training.max }}</span></td>
+        <td>{% if training.in_window %}כן{% else %}עוד לא{% endif %}</td>
+        <td>{{ training.manager_first }} {{ training.manager_last }}</td>
+        <td><a href="/training/{{ training.training_id }}">שינוי</a></td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+
+</body>
+</html>
