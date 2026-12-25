@@ -1,0 +1,13 @@
+.env
+.env.*
+config.py
+*.pem
+*.key
+*.crt
+__pycache__/
+*.py[cod]
+.venv/
+instance/
+flask_session_data/
+.idea/
+.pytest_cache/
