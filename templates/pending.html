@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FITTAU - ממתין לאישור</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth arrive">
+<!-- שני השערים של המקדש. הם ריקים: ה-CSS מצייר אותם ומפעיל את האנימציה -->
+<div class="doors">
+    <div class="door"></div>
+    <div class="door"></div>
+</div>
+<main class="card">
+<img class="logo" src="{{ url_for('static', filename='logo.svg') }}" alt="FITTAU">
+<h1>ההרשמה התקבלה!</h1>
+
+<p>החשבון שלך ממתין לאישור מנהל.</p>
+<p>לאחר האישור תוכל/י להתחבר ולרכוש מנוי.</p>
+
+<p><a href="/">חזרה לעמוד הבית</a></p>
+</main>
+
+</body>
+</html>
